@@ -14,6 +14,8 @@ My professional [100+ book list at Goodreads](https://www.goodreads.com/review/l
 
 ### 2026
 
+* [Standardizing microservice health checks: a contract for people and Kubernetes](./posts/2026/2026-12-05-microservice-health-probe/index.md)
+
 * [F# scripting: for WSL2 Azure Linux 4 NuGet auth](./posts/2026/2026-11-29-fsharp-scripting-wsl2-azure-linux-4-nuget-auth/index.md)
   
 * [Event Sourcing Functional on F# and Rust](./posts/2026/2026-11-19-event-sourcing-functional//)
