@@ -1,0 +1,26 @@
+services:
+  entra:
+    image: "${AZURE_DOUBLE_IMAGE:?Set AZURE_DOUBLE_IMAGE to the tag imported into inner Podman}"
+    pull_policy: never
+    profiles: [hermetic]
+    network_mode: host
+    entrypoint: ["azure-double"]
+    command:
+      - start
+      - --authority-origin
+      - https://localhost:8443
+      - --portal-port
+      - "7400"
+      - --host-certificate
+      - localhost=/run/emulator-tls/localhost.crt,/run/emulator-tls/localhost.key
+    volumes:
+      - type: bind
+        source: "${AZURE_DOUBLE_TLS_DIR:?Set AZURE_DOUBLE_TLS_DIR to the SDK-visible staging directory}/localhost.crt"
+        target: /run/emulator-tls/localhost.crt
+        read_only: true
+        bind: { create_host_path: false }
+      - type: bind
+        source: "${AZURE_DOUBLE_TLS_DIR:?Set AZURE_DOUBLE_TLS_DIR to the SDK-visible staging directory}/localhost.key"
+        target: /run/emulator-tls/localhost.key
+        read_only: true
+        bind: { create_host_path: false }

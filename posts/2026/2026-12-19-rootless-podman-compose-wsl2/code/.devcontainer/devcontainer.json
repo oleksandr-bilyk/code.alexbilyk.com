@@ -1,0 +1,31 @@
+{
+  "name": "Azure Linux 4 SDK with on-demand Compose",
+  "build": { "dockerfile": "Dockerfile" },
+  "containerUser": "sdk",
+  "remoteUser": "sdk",
+  "updateRemoteUserUID": false,
+  "overrideCommand": false,
+  "runArgs": [
+    "--userns=keep-id:uid=1000,gid=1000",
+    "--network=slirp4netns",
+    "--security-opt=seccomp=unconfined",
+    "--tmpfs=/run/sdk-podman:rw,nosuid,nodev,mode=1777"
+  ],
+  "mounts": [
+    "source=${devcontainerId}-engine,target=/home/sdk/.local/share/containers,type=volume",
+    "source=${devcontainerId}-extensions,target=/home/sdk/.vscode-server,type=volume",
+    "source=${devcontainerId}-nuget,target=/home/sdk/.nuget/packages,type=volume",
+    "source=${devcontainerId}-npm,target=/home/sdk/.npm,type=volume"
+  ],
+  "customizations": {
+    "vscode": {
+      "settings": { "remote.autoForwardPorts": false },
+      "extensions": [
+        "ms-dotnettools.csharp",
+        "Ionide.Ionide-fsharp",
+        "mongodb.mongodb-vscode",
+        "ms-azuretools.vscode-containers"
+      ]
+    }
+  }
+}

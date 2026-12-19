@@ -14,6 +14,9 @@ My professional [100+ book list at Goodreads](https://www.goodreads.com/review/l
 
 ### 2026
 
+* [Run Compose on Demand Inside a Rootless Podman Dev Container on WSL2](./posts/2026/2026-12-19-rootless-podman-compose-wsl2/index.md)
+Run an SDK Dev Container with a private rootless Podman engine, starting only the Compose services needed for each task or debugging profile.
+
 * [Generate YAML in F# by Building a Tree](./posts/2026/2026-12-19-yaml-generation-in-fsharp/index.md)
 
 * [Test Your App's Entra Sign-In Locally with Azure Double](./posts/2026/2026-12-19-local-entra-sign-in-with-azure-double/index.md)

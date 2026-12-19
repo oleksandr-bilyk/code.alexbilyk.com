@@ -1,0 +1,23 @@
+name: on-demand
+services:
+  mongo:
+    image: docker.io/library/mongo:8.0
+    profiles: [connected, hermetic]
+    network_mode: host
+    command: ["mongod", "--replSet", "devrs", "--bind_ip", "127.0.0.1"]
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "quit(db.hello().isWritablePrimary ? 0 : 1)"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+  lgtm:
+    image: docker.io/grafana/otel-lgtm:0.11.10
+    profiles: [hermetic]
+    network_mode: host
+    volumes:
+      - lgtm-data:/data
+volumes:
+  mongo-data:
+  lgtm-data:

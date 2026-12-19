@@ -1,0 +1,8 @@
+services:
+  lgtm:
+    volumes:
+      - type: bind
+        source: ./prometheus.yml
+        target: /otel-lgtm/prometheus.yaml
+        read_only: true
+        bind: { create_host_path: false }

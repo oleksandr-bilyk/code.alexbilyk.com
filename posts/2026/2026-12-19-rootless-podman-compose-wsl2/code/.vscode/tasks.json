@@ -1,0 +1,12 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "Deps: Connected", "type": "process", "command": "bash", "args": [".devcontainer/deps.sh", "connected"], "problemMatcher": [] },
+    { "label": "Deps: Hermetic", "type": "process", "command": "bash", "args": [".devcontainer/deps.sh", "hermetic"], "problemMatcher": [] },
+    { "label": "Deps: MongoDB", "type": "process", "command": "bash", "args": [".devcontainer/deps.sh", "mongo"], "problemMatcher": [] },
+    { "label": "Deps: LGTM", "type": "process", "command": "bash", "args": [".devcontainer/deps.sh", "lgtm"], "problemMatcher": [] },
+    { "label": "Build demo", "type": "process", "command": "dotnet", "args": ["build", "Demo.csproj"], "problemMatcher": "$msCompile" },
+    { "label": "Prepare Connected", "dependsOrder": "sequence", "dependsOn": ["Deps: Connected", "Build demo"], "problemMatcher": [] },
+    { "label": "Prepare Hermetic", "dependsOrder": "sequence", "dependsOn": ["Deps: Hermetic", "Build demo"], "problemMatcher": [] }
+  ]
+}

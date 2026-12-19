@@ -1,0 +1,9 @@
+otlp:
+  promote_resource_attributes:
+    - service.name
+    - service.namespace
+    - deployment.environment.name
+
+storage:
+  tsdb:
+    out_of_order_time_window: 5m

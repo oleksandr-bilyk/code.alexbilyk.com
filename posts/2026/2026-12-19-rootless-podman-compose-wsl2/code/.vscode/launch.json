@@ -1,0 +1,31 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Demo: Connected (MongoDB only)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "Prepare Connected",
+      "program": "${workspaceFolder}/bin/Debug/net10.0/Demo.dll",
+      "cwd": "${workspaceFolder}",
+      "env": {
+        "ASPNETCORE_URLS": "http://127.0.0.1:8080",
+        "DEMO_DATABASE": "demo_connected"
+      }
+    },
+    {
+      "name": "Demo: Hermetic (MongoDB + LGTM)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "Prepare Hermetic",
+      "program": "${workspaceFolder}/bin/Debug/net10.0/Demo.dll",
+      "cwd": "${workspaceFolder}",
+      "env": {
+        "ASPNETCORE_URLS": "http://127.0.0.1:8080",
+        "DEMO_DATABASE": "demo_hermetic",
+        "OTEL_EXPORTER_OTLP_ENDPOINT": "http://127.0.0.1:4318",
+        "OTEL_EXPORTER_OTLP_PROTOCOL": "http/protobuf"
+      }
+    }
+  ]
+}
