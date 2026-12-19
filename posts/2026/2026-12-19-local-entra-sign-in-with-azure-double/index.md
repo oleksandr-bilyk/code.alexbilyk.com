@@ -111,16 +111,13 @@ verification on.
 The full setup reference from [Azure/double#287](https://github.com/Azure/double/issues/287)
 is reproduced below. It describes one team's setup, not a requirement for using Azure Double.
 
-<details markdown="1">
-<summary>Local HTTPS for a Hermetic Web Service Dev Container</summary>
-
-# Local HTTPS for a Hermetic Web Service Dev Container
+### Local HTTPS for a Hermetic Web Service Dev Container
 
 Use **one developer-local certificate authority (CA)** to sign TLS certificates for local HTTPS endpoints. The SDK and browser trust the **public CA certificate**. Each emulator receives a **server certificate and its matching private key**, but never the CA signing key. Certificate-chain and hostname verification stay enabled.
 
 This works for different third-party emulators listening on `https://localhost:<port>`. A TLS certificate identifies the **hostname**, not the port, so the same CA can sign separate `localhost` certificates for several emulators without requiring a new trust anchor for each one.
 
-## 1. Certificate and key ownership
+#### 1. Certificate and key ownership
 
 | File | What it does | Who gets it |
 |---|---|---|
@@ -132,7 +129,7 @@ This works for different third-party emulators listening on `https://localhost:<
 
 The OAuth application certificate is not used for HTTPS or mutual TLS. Its private key signs **OAuth client assertions**; the TLS server key authenticates the **HTTPS endpoint**.
 
-## 2. Generate the certificates in Linux or WSL
+#### 2. Generate the certificates in Linux or WSL
 
 Save the following as `new-local-certificates.ps1` and run it with PowerShell 7.4 or later from the Linux filesystem:
 
@@ -279,7 +276,7 @@ Write-Host "Local certificate files are ready in $state. Trust only the public c
 
 The example creates a five-year RSA-3072 CA and an RSA-2048 server certificate valid for up to 365 days, capped by the CA's expiration. The private PEM files are **not passphrase-encrypted**; keep the directory on the Linux filesystem, restrict access, and use the CA only for local development.
 
-## 3. Stage only the runtime inputs
+#### 3. Stage only the runtime inputs
 
 Keep the CA signing key in the original state directory. Copy only the files needed at runtime into a second directory:
 
@@ -302,7 +299,7 @@ Bind-mount `dev-inputs` **read-only** into the SDK container at `/run/dev-inputs
 
 Opening the Dev Container or building the web service doesn't need these files or a running emulator. The task that starts the emulator can require them on demand.
 
-## 4. Configure trust where each client runs
+#### 4. Configure trust where each client runs
 
 **SDK container.** Keep the distribution's existing public roots and append `ca.crt` to a user-owned bundle, rather than modifying the container's system trust store. For example, in an Azure Linux SDK image with an existing `app` user:
 
@@ -338,7 +335,7 @@ certutil.exe -user -addstore Root "$(wslpath -w "$ca")"
 
 Use **Browser: Open Integrated Browser** in the window attached to the Dev Container, with the remote proxy enabled. No port forwarding is needed for this layout. If tools running directly in WSL also need to trust the CA, configure the WSL distro's trust store separately; that does not make the container's loopback reachable from WSL.
 
-## 5. Azure Double Entra example
+#### 5. Azure Double Entra example
 
 Run an **Entra-enabled Azure Double build that supports an explicit certificate for `localhost`**. Run it in the SDK container's network namespace, for example as a nested rootless Podman service with `network_mode: host`. In that setup, **`host` means the SDK container**, not WSL or Windows.
 
@@ -361,11 +358,9 @@ The sign-in flow has three parts:
 
 The web service's HTTP port in this example is loopback-only. It doesn't need to use TLS just because the identity endpoint requires HTTPS.
 
-## 6. Reuse the pattern for other emulators
+#### 6. Reuse the pattern for other emulators
 
 - **Supply a server pair the emulator supports.** Bind-mount PEM files, or package just the server certificate and key in PKCS#12 if required. If the emulator can't serve a supplied certificate, it isn't a drop-in fit for this pattern.
 - **Match the URL to the certificate and the network.** Use the name in the certificate's SAN and ensure the SDK and browser can reach that listener. Two containers on a bridge network do not share `localhost`; sharing the SDK's loopback here is deliberate.
 - **Prefer separate server keys under the same CA.** That avoids handing the same private key to multiple emulators and makes leaf rotation independent. It does not create per-port identity: both certificates still identify `localhost`.
 - **Rotate leaves without reinstalling trust.** Issue a new server pair under the same CA, restage it, and recreate the emulator so it reads the new files. When the CA itself changes, reissue the leaves and update each client's trust store. Never work around a trust or hostname mismatch by disabling verification.
-
-</details>
