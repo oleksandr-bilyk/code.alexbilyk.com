@@ -14,6 +14,8 @@ My professional [100+ book list at Goodreads](https://www.goodreads.com/review/l
 
 ### 2026
 
+* [Generate YAML in F# by Building a Tree](./posts/2026/2026-12-19-yaml-generation-in-fsharp/index.md)
+
 * [Test Your App's Entra Sign-In Locally with Azure Double](./posts/2026/2026-12-19-local-entra-sign-in-with-azure-double/index.md)
 
 * [AI Sandboxes on AKS with OpenSandbox and Kata Containers](./posts/2026/2026-12-07-ai-sandboxes-aks/index.md)
