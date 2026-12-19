@@ -131,33 +131,18 @@ mean network egress is blocked.
 
 ## Add Azure Double only when you need sign-in
 
-In the demonstrated setup, an Entra-capable Azure Double build handled local
-identity once it could serve our developer-supplied TLS certificate for
-`localhost`. It ran only when needed. The optional Compose overlay uses an
-image you already provide: stage its archive outside the checkout and load it
-into the **inner** image store if it isn't there. MongoDB and LGTM don't need
-Azure Double, and the overlay doesn't imply that a compatible public release
-is available.
+Azure Double isn't part of either default F5 profile. When I needed local
+Entra sign-in, I started it separately on the SDK container's loopback. The
+[optional Compose overlay](./code/README.md#optional-bring-your-own-azure-double-image)
+expects you to supply an Entra-capable image that can serve your TLS
+certificate for `localhost`. Load that image into **inner** Podman, not the
+WSL host's image store. Keep the management API on loopback; don't forward it.
 
-TLS and application identity are separate. Create a local CA and a server
-certificate whose SAN includes `DNS:localhost`; keep the CA signing key on
-WSL. Stage runtime files separately and mount only the server certificate
-and its private key into the identity container, read-only. Add the public
-`ca.crt` to the SDK user's existing root bundle without removing system roots.
-Trust that CA in the browser only if policy permits. The
-[VS Code integrated browser's remote proxy](https://code.visualstudio.com/docs/debugtest/integrated-browser#_browse-over-remote-connections)
-can reach the SDK's loopback URLs without Windows port forwarding. It does
-not bypass certificate validation.
+[Test Your App's Entra Sign-In Locally with Azure Double](../2026-12-19-local-entra-sign-in-with-azure-double/index.md)
+covers the rest: getting the browser and SDK to trust the local HTTPS
+endpoint, configuring the callback, and redeeming the authorization code.
 
-Configure the app to discover OpenID Connect metadata from the local
-authority. The browser follows the redirect, signs in as a synthetic user,
-and returns to the registered callback. The app then redeems the code over
-HTTPS, signing a client assertion with a separate application key. Register
-only that key's public certificate with the emulator. Keep the unauthenticated
-management API on SDK loopback; don't forward it. See the
-[Azure Double Entra guide](https://github.com/Azure/double/blob/main/docs/services/entra/README.md#local-sign-in)
-and [Azure/double#287](https://github.com/Azure/double/issues/287) for the
-sign-in and certificate setup.
+## What I verified
 
 In the original Azure Linux 4 setup, opening and building the workspace left
 all dependency containers stopped. I also tested targeted startup and data
