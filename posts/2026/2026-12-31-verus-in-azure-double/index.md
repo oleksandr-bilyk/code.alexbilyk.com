@@ -64,20 +64,41 @@ So why bother with Verus?
 
 ## What do you want to be true for every page?
 
-Here's the part of the [contract on the Rust function](https://github.com/Azure/double/blob/fe4064984f9595ba1f17976359b7eab62b4cca8a/crates/azure-double/src/graph/range.rs#L28-L46)
-that answers my original question. `end` is the first position *after*
-the page.
+Here's the [Verus annotation above `fn page`](https://github.com/Azure/double/blob/fe4064984f9595ba1f17976359b7eab62b4cca8a/crates/azure-double/src/graph/range.rs#L28-L46).
+`cfg_attr` is ordinary Rust: it attaches `verus_spec` only when the
+`verus` feature is on.
 
 ```rust
-match page.next {
-    Some(next) => start < next && next == page.end && page.end < count,
-    None => page.end == count,
-}
+#[cfg_attr(feature = "verus", vstd::prelude::verus_spec(result =>
+    ensures
+        match result {
+            None => start > count,
+            Some(page) => start <= count
+                && page.start == start
+                && page.end == page_end(count as int, start as int, limit.get() as int)
+                && page.end - page.start == if limit.get() < count - start {
+                    limit.get() as int
+                } else {
+                    count - start
+                }
+                && match page.next {
+                    Some(next) => start < next && next == page.end && page.end < count,
+                    None => page.end == count,
+                },
+        },
+))]
 ```
 
-Read the first line inside the `match` backwards. There must be something
-left to read. The next page must start exactly where this one ended. And
-we must have made progress.
+Inside `verus_spec`, `result =>` names the return value and `ensures`
+introduces what Verus must prove about it every time `page` returns.
+`int` is Verus's mathematical integer type. The `match` looks like
+ordinary Rust because it is a Rust expression, but here it's part of
+the proof, not a check that runs when someone requests a page.
+
+`page.end` is the first position *after* the page. Read the
+`Some(next)` line backwards. There must be something left to read.
+The next page must start exactly where this one ended. And we must
+have made progress.
 
 On our second page, `page.end < count` becomes `6 < 6`. Good luck proving
 that.
