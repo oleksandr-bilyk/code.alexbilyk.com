@@ -64,9 +64,8 @@ So why bother with Verus?
 
 ## What do you want to be true for every page?
 
-Here's the [Verus annotation above `fn page`](https://github.com/Azure/double/blob/fe4064984f9595ba1f17976359b7eab62b4cca8a/crates/azure-double/src/graph/range.rs#L28-L46).
-`cfg_attr` is ordinary Rust: it attaches `verus_spec` only when the
-`verus` feature is on.
+Here's [the whole `page` function](https://github.com/Azure/double/blob/fe4064984f9595ba1f17976359b7eab62b4cca8a/crates/azure-double/src/graph/range.rs#L28-L64):
+the Verus contract on top, the Rust algorithm underneath.
 
 ```rust
 #[cfg_attr(feature = "verus", vstd::prelude::verus_spec(result =>
@@ -87,13 +86,38 @@ Here's the [Verus annotation above `fn page`](https://github.com/Azure/double/bl
                 },
         },
 ))]
+pub(crate) fn page(count: usize, start: usize, limit: NonZeroUsize) -> Option<Page> {
+    if start > count {
+        return None;
+    }
+    let limit = limit.get();
+    if count - start > limit {
+        let end = start + limit;
+        Some(Page {
+            start,
+            end,
+            next: Some(end),
+        })
+    } else {
+        Some(Page {
+            start,
+            end: count,
+            next: None,
+        })
+    }
+}
 ```
 
+The body does the work when a request comes in. It rejects offsets past
+the end, then uses `count - start > limit` to decide whether to return a
+next offset. The annotation doesn't make that decision. It says what
+must be true about the answer, whichever branch the body takes.
+
 Inside `verus_spec`, `result =>` names the return value and `ensures`
-introduces what Verus must prove about it every time `page` returns.
-`int` is Verus's mathematical integer type. The `match` looks like
-ordinary Rust because it is a Rust expression, but here it's part of
-the proof, not a check that runs when someone requests a page.
+introduces what Verus must prove about it. `int` is Verus's mathematical
+integer type. `cfg_attr` is ordinary Rust: it only attaches the
+annotation when the `verus` feature is on. The ordinary build runs
+the same function body without the annotation.
 
 `page.end` is the first position *after* the page. Read the
 `Some(next)` line backwards. There must be something left to read.
