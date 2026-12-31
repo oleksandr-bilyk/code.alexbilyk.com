@@ -1,5 +1,5 @@
 ---
-published: false
+published: true
 ---
 
 # Proving the Last Page Is the Last Page with Verus in Azure Double
