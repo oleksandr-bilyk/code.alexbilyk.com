@@ -14,7 +14,7 @@ My professional [100+ book list at Goodreads](https://www.goodreads.com/review/l
 
 ### 2026
 
-* [Proving the Last Page Is the Last Page with Verus in Azure Double](./posts/2026/2026-12-31-verus-in-azure-double/index.md)
+* [Proving the Last Page Is the Last Page with Verus in Azure Double](https://code.alexbilyk.com/posts/2026/2026-12-31-verus-in-azure-double/)
 Verus catches an extra empty Microsoft Graph page that a test asserting returned users exactly once would miss.
 
 * [Run Compose on Demand Inside a Rootless Podman Dev Container on WSL2](./posts/2026/2026-12-19-rootless-podman-compose-wsl2/index.md)
